@@ -90,6 +90,18 @@ describe('styles', () => {
             'No BOM characters should be in the bundle.'
         );
     });
+    it('resolves partials relative to the entry file', () => {
+        const manifest = require('../rev-manifest.json');
+        const mainBundle = manifest['main.css'];
+        const builtBundle = fs.readFileSync(
+            path.resolve(builtPath, mainBundle),
+            'UTF8'
+        );
+        assert.ok(
+            builtBundle.includes(`.partial-import{color:#123456}`),
+            builtBundle
+        );
+    });
 });
 
 describe('scripts', () => {

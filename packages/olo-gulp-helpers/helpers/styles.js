@@ -5,7 +5,7 @@ const gulp = require("gulp");
 const concat = require("gulp-concat");
 const rev = require("gulp-rev");
 const sourcemaps = require("gulp-sourcemaps");
-const sass = require("gulp-dart-sass");
+const sass = require("gulp-sass")(require("sass"));
 const sassUnicode = require("gulp-sass-unicode");
 const stripBom = require("gulp-stripbom");
 const gulpif = require("gulp-if");
@@ -25,8 +25,8 @@ function createBundle(
     .pipe(sourcemaps.init())
     .pipe(
       sass({
-        includePaths: ["partials/"],
-        outputStyle: "compressed"
+        loadPaths: ["partials/"],
+        style: "compressed"
       })
     )
     .pipe(sassUnicode())
