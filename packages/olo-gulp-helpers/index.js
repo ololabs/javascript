@@ -15,6 +15,7 @@ const BUNDLE_DEFAULTS = {
   assetConfigPath: "./asset-config.json",
   outputPath: "./Content/bundles/",
   bundlesForFile: null,
+  transform: null,
   webpack: {}
 };
 
@@ -74,7 +75,8 @@ function bundle(options, watchMode) {
       bundles[bundleName],
       config.outputPath,
       currentDirectory,
-      watchMode
+      watchMode,
+      config.transform
     );
   });
 

@@ -2,6 +2,7 @@
 
 const fs = require("fs");
 const path = require("path");
+const { Transform } = require("stream");
 const process = require("process");
 const gulp = require("gulp");
 const eslint = require("gulp-eslint");
@@ -46,18 +47,43 @@ function lintTypeScript(scripts, projectRoot) {
     .pipe(tslint.report());
 }
 
+function transformContents(transform) {
+  return new Transform({
+    objectMode: true,
+    transform(file, encoding, callback) {
+      if (!file.isBuffer()) {
+        callback(null, file);
+        return;
+      }
+
+      Promise.resolve()
+        .then(() => transform(file.contents.toString("utf8"), file.path))
+        .then(
+          contents => {
+            file.contents = Buffer.from(contents, "utf8");
+            callback(null, file);
+          },
+          error => callback(error)
+        );
+    }
+  });
+}
+
 function createBundle(
   bundleName,
   bundleFiles,
   outputPath,
   currentDirectory,
-  watchMode
+  watchMode,
+  transform
 ) {
   console.log("Creating script bundle: " + bundleName);
 
-  return gulp
+  const sources = gulp
     .src(bundleFiles)
-    .pipe(gulpif(watchMode, plumber()))
+    .pipe(gulpif(watchMode, plumber()));
+
+  return (transform ? sources.pipe(transformContents(transform)) : sources)
     .pipe(sourcemaps.init())
     .pipe(babel())
     .pipe(terser())

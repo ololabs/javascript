@@ -104,6 +104,38 @@ describe('styles', () => {
     });
 });
 
+describe('transform', () => {
+    it('rewrites sources before they are bundled', () => {
+        const manifest = require('../rev-manifest.json');
+        const bundle = manifest['transformed.js'];
+        assert.ok(bundle);
+        const builtBundle = fs.readFileSync(
+            path.resolve(builtPath, bundle),
+            'UTF8'
+        );
+        const context = {
+            testResult: ''
+        };
+        vm.runInContext(builtBundle, vm.createContext(context));
+
+        assert.equal(context.testResult, 'transformed transform-app.js');
+    });
+    it('maps the transformed source', () => {
+        const manifest = require('../rev-manifest.json');
+        const map = JSON.parse(
+            fs.readFileSync(
+                path.resolve(builtPath, manifest['transformed.js'] + '.map'),
+                'UTF8'
+            )
+        );
+        assert.deepEqual(map.sources, ['transform-app.js']);
+        assert.ok(
+            map.sourcesContent[0].includes(`'transformed transform-app.js'`),
+            map.sourcesContent[0]
+        );
+    });
+});
+
 describe('scripts', () => {
     it('parses included files', () => {
         const manifest = require('../rev-manifest.json');
